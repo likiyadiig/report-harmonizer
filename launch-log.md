@@ -14,3 +14,4 @@ Offer: 15 EUR/month, no free tier (see offer.md). Link: https://app.malikstefan.
 | Where | When | Type | Link / who | Result |
 |-------|------|------|------------|--------|
 | dev.to | 11-26 | post | https://dev.to/likiyadiig/what-i-learned-getting-claude-to-edit-word-reports-without-hiding-what-it-changed-5i8 | (check Sunday) |
+| LinkedIn | 11-26 | post | https://www.linkedin.com/posts/malik-machaieie-324842212_if-youve-ever-merged-five-peoples-sections-share-7531697756638396417-JWD-/ | (check Sunday) |
