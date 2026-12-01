@@ -7,10 +7,10 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DEFAULT_RULES } from "@/lib/default-rules";
 import { isDocx } from "@/lib/docx";
 import { processJob } from "@/lib/process-job";
 import { DocxReadError, MIN_WORDS, readParagraphs } from "@/lib/read-docx";
+import { CHECK_RULES_MESSAGE, getSavedRules } from "@/lib/rule-set";
 import { SUBSCRIBE_MESSAGE, hasActiveSubscription } from "@/lib/subscription";
 import {
   MAX_UPLOAD_BYTES,
@@ -37,6 +37,15 @@ export async function uploadReport(
   if (!(await hasActiveSubscription(session.user.id))) {
     console.log("UPLOAD_REFUSED code=not_subscribed");
     return { message: SUBSCRIBE_MESSAGE };
+  }
+
+  // Before the first report, the user must have saved their rules once on
+  // /rules. Checked here too, not only by the pages, for the same reason
+  // as the subscription.
+  const ruleSet = await getSavedRules(session.user.id);
+  if (!ruleSet) {
+    console.log("UPLOAD_REFUSED code=rules_not_saved");
+    return { message: CHECK_RULES_MESSAGE };
   }
 
   const file = formData.get("file");
@@ -71,16 +80,12 @@ export async function uploadReport(
     return { message: "Uploads aren't set up on the server yet." };
   }
 
-  const ruleSet = await db.ruleSet.findUnique({
-    where: { userId: session.user.id },
-  });
-
   const job = await db.job.create({
     data: {
       userId: session.user.id,
       status: "queued",
       originalFilename: file.name,
-      rulesSnapshot: ruleSet?.body ?? DEFAULT_RULES,
+      rulesSnapshot: ruleSet.body,
       model: MODEL,
       promptVersion: PROMPT_VERSION,
     },

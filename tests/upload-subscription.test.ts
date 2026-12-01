@@ -23,7 +23,8 @@ vi.mock("@/lib/db", () => ({
         return mocks.user;
       },
     },
-    ruleSet: { findUnique: async () => null },
+    // Has saved rules once, so the upload isn't sent to /rules first.
+    ruleSet: { findUnique: async () => ({ body: "- Use short sentences." }) },
     job: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         mocks.jobsCreated++;

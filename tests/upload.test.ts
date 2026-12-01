@@ -12,7 +12,8 @@ vi.mock("@/lib/db", () => ({
   db: {
     // A subscriber, so the upload gets as far as saving the file.
     user: { findUnique: async () => ({ subscriptionStatus: "active" }) },
-    ruleSet: { findUnique: async () => null },
+    // Has saved rules once, so the upload isn't sent to /rules first.
+    ruleSet: { findUnique: async () => ({ body: "- Use short sentences." }) },
     job: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         const job = { id: "job1", ...data };

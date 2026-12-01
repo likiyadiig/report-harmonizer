@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { MAX_RULES_LENGTH } from "@/lib/default-rules";
+import { getSavedRules } from "@/lib/rule-set";
 
 export type SaveRulesState = {
   status: "idle" | "saved" | "error";
@@ -34,11 +35,17 @@ export async function saveRules(
     };
   }
 
+  // The first save is the "Use these rules" step before the first upload,
+  // so it goes straight on to /upload. Later saves stay on this page.
+  const firstSave = !(await getSavedRules(session.user.id));
+
   await db.ruleSet.upsert({
     where: { userId: session.user.id },
     create: { userId: session.user.id, body },
     update: { body },
   });
+
+  if (firstSave) redirect("/upload");
 
   return { status: "saved", message: "Saved" };
 }
