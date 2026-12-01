@@ -2,8 +2,10 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "@/lib/config";
+import { CHECK_RULES_MESSAGE, getSavedRules } from "@/lib/rule-set";
 import { hasActiveSubscription } from "@/lib/subscription";
 import { PlanCard } from "@/components/plan-card";
+import { RulesPreview } from "@/components/rules-preview";
 import { SubscribeNotice } from "@/components/subscribe-notice";
 import {
   Card,
@@ -27,6 +29,7 @@ export default async function Home({
 
   if (session) {
     const subscribed = await hasActiveSubscription(session.user.id);
+    const ruleSet = subscribed ? await getSavedRules(session.user.id) : null;
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
         {deleted === "1" && (
@@ -40,13 +43,25 @@ export default async function Home({
         <p className="mt-3 break-all text-muted">Signed in as {session.user.email}</p>
 
         {/* The same form as /upload, so a report can be uploaded right here.
-            Without an active subscription, the same notice as /upload. */}
+            Without an active subscription, the same notice as /upload.
+            Before the rules are saved once, a note that sends them to
+            /rules, where /upload would redirect them. */}
         <Card className="mt-8">
           <h2 className="mb-4 text-xl font-medium text-navy">Upload a report</h2>
-          {subscribed ? (
-            <UploadForm maxBytes={MAX_UPLOAD_BYTES} maxMb={MAX_UPLOAD_MB} />
-          ) : (
+          {!subscribed ? (
             <SubscribeNotice />
+          ) : ruleSet ? (
+            <>
+              <RulesPreview body={ruleSet.body} />
+              <UploadForm maxBytes={MAX_UPLOAD_BYTES} maxMb={MAX_UPLOAD_MB} />
+            </>
+          ) : (
+            <div>
+              <p>{CHECK_RULES_MESSAGE}</p>
+              <Link href="/rules" className={`${primaryButton} mt-4`}>
+                Check your rules
+              </Link>
+            </div>
           )}
         </Card>
       </div>
