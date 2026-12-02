@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveRules, type SaveRulesState } from "./actions";
-import { EXAMPLE_RULES, MAX_RULES_LENGTH } from "@/lib/default-rules";
+import { DEFAULT_RULES, EXAMPLE_RULES, MAX_RULES_LENGTH } from "@/lib/default-rules";
 import { input, primaryButton, secondaryButton } from "@/components/ui";
 
 const initialState: SaveRulesState = { status: "idle", message: "" };
@@ -37,17 +37,33 @@ export function RulesForm({
       <label htmlFor="body" className="font-medium">
         Style rules
       </label>
+      <p id="body-hint" className="text-sm text-muted">
+        This box is yours. Write your own rules in plain words, change any
+        line, or delete the ones you don&apos;t want. Or add an example below.
+      </p>
       <textarea
         id="body"
         name="body"
         rows={14}
         value={body}
         onChange={(e) => setBody(e.target.value)}
+        aria-describedby="body-hint"
         className={`${input} font-mono text-sm`}
       />
-      <p className={`text-sm ${tooLong ? "text-red-700" : "text-muted"}`}>
-        {length.toLocaleString("en-US")} / {MAX_RULES_LENGTH.toLocaleString("en-US")} characters
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className={`text-sm ${tooLong ? "text-red-700" : "text-muted"}`}>
+          {length.toLocaleString("en-US")} / {MAX_RULES_LENGTH.toLocaleString("en-US")} characters
+        </p>
+        {/* type="button" so it never submits the form. It only puts the
+            default rules back in the text box; nothing is saved. */}
+        <button
+          type="button"
+          onClick={() => setBody(DEFAULT_RULES)}
+          className={secondaryButton}
+        >
+          Reset to default rules
+        </button>
+      </div>
       <div>
         <p className="text-sm font-medium">Examples you can add</p>
         <ul className="mt-2 flex flex-col gap-2">
