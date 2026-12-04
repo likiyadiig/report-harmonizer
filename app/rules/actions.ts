@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { MAX_RULES_LENGTH } from "@/lib/default-rules";
+import { formatRules } from "@/lib/format-rules";
 import { getSavedRules } from "@/lib/rule-set";
 
 export type SaveRulesState = {
@@ -21,9 +22,11 @@ export async function saveRules(
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
-  // Browsers send textarea line breaks as \r\n. Store plain \n so the
-  // length matches the counter the user sees.
-  const body = String(formData.get("body") ?? "").replace(/\r\n/g, "\n");
+  // Turn every rule into a "• " bullet (this also turns the browser's \r\n
+  // line breaks into plain \n). Done before the checks below, so a box
+  // holding only "• " counts as empty, and the length limit applies to
+  // the text that is actually stored.
+  const body = formatRules(String(formData.get("body") ?? ""));
 
   if (body.trim() === "") {
     return { status: "error", message: "Your rules can't be empty." };
