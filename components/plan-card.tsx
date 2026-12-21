@@ -2,10 +2,12 @@ import { Card } from "./ui";
 
 // Only things the service does today.
 const INCLUDED = [
+  "As many reports as you need each month",
   "Turn multi-author Word reports into one voice",
   "Every change returned as a Word tracked change",
   "Comments where an edit might change the meaning",
   "Cancel any time",
+  "Full refund within 14 days of a charge",
 ];
 
 // The plan, shown the same way on /billing and the home page. Each page
